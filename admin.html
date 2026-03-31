@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen p-8">
+    <div class="max-w-4xl mx-auto">
+        <h1 class="text-3xl font-bold mb-8">Admin Dashboard</h1>
+        <button onclick="loadData()" class="bg-blue-600 text-white px-6 py-2 rounded-xl mb-8">Refresh</button>
+        <div id="dashboard" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <!-- Stats auto-populate -->
+        </div>
+        <div id="transactions" class="bg-white rounded-xl shadow-lg overflow-hidden">
+            <!-- Table auto-populate -->
+        </div>
+    </div>
+    <script>
+        const loadData = async () => {
+            const res = await fetch("/api/admin/dashboard", {
+                headers: {"Authorization": "admin123"}
+            });
+            const data = await res.json();
+            document.getElementById("dashboard").innerHTML = `
+                <div class="bg-blue-50 p-6 rounded-xl">
+                    <p class="text-3xl font-bold text-blue-600">${data.total_commission}</p>
+                    <p>Total Commission</p>
+                </div>
+                <div class="bg-green-50 p-6 rounded-xl">
+                    <p class="text-3xl font-bold text-green-600">${data.total_txns}</p>
+                    <p>Total Transactions</p>
+                </div>
+            `;
+            // Table...
+        };
+        loadData();
+    </script>
+</body>
+</html>

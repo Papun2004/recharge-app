@@ -1,0 +1,50 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>QuickRecharge</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+</head>
+<body class="bg-gradient-to-br from-blue-50 to-indigo-100 min-h-screen p-4">
+    <div class="max-w-md mx-auto bg-white rounded-3xl shadow-2xl p-8 space-y-6">
+        <h1 class="text-4xl font-black text-center text-gray-800">QuickRecharge</h1>
+        <div class="space-y-4">
+            <input id="phone" placeholder="Phone" class="w-full p-4 border rounded-xl">
+            <input id="operator" placeholder="Jio" list="operators" class="w-full p-4 border rounded-xl">
+            <datalist id="operators">
+                <option>Jio</option><option>Airtel</option><option>Vi</option>
+            </datalist>
+            <input id="amount" placeholder="₹100" class="w-full p-4 border rounded-xl text-right font-bold text-xl">
+            <button onclick="pay()" class="w-full bg-blue-600 text-white py-4 rounded-xl font-bold text-lg shadow-xl hover:shadow-2xl transition-all">
+                Pay & Recharge
+            </button>
+        </div>
+    </div>
+    <script>
+        const pay = () => {
+            const options = {
+                key: "rzp_test_ABC123", // UPDATE YOUR KEY
+                amount: parseInt(document.getElementById("amount").value) * 100,
+                currency: "INR",
+                name: "QuickRecharge",
+                handler: async (response) => {
+                    const res = await fetch("/api/verify-payment", {
+                        method: "POST",
+                        headers: {"Content-Type": "application/json"},
+                        body: JSON.stringify({
+                            razorpay_payment_id: response.razorpay_payment_id,
+                            phone: document.getElementById("phone").value,
+                            operator: document.getElementById("operator").value,
+                            amount: parseInt(document.getElementById("amount").value)
+                        })
+                    });
+                    const result = await res.json();
+                    alert(`Success! TXN: ${{result.txn_id}}`);
+                }
+            };
+            new Razorpay(options).open();
+        };
+    </script>
+</body>
+</html>
